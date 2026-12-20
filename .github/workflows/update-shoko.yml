@@ -1,0 +1,68 @@
+name: Atualizar Shoko Server
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia ~06:17 (Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: bigua-shoko-server
+      IMAGE: shokoanime/server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comparar versão atual com Docker Hub
+        id: check
+        run: |
+          set -euo pipefail
+          current=$(grep -oP "image: ${IMAGE}:v\K[0-9.]+" "$APP_DIR/docker-compose.yml")
+          latest=$(curl -fsSL "https://hub.docker.com/v2/repositories/${IMAGE}/tags?page_size=100&ordering=last_updated" \
+            | jq -r '.results[].name' | grep -E '^v[0-9]+\.[0-9]+(\.[0-9]+)?$' | sed 's/^v//' | sort -V | tail -1)
+          echo "atual=$current mais_nova=$latest"
+          if [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$current" ]; then
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+            echo "current=$current" >> "$GITHUB_OUTPUT"
+            echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Atualizar arquivos
+        if: steps.check.outputs.update == 'true'
+        env:
+          NEW: ${{ steps.check.outputs.latest }}
+        run: |
+          set -euo pipefail
+          sed -i -E "s#(image: ${IMAGE}:v)[0-9.]+#\1${NEW}#" "$APP_DIR/docker-compose.yml"
+          sed -i -E "s#^version: \".*\"#version: \"${NEW}\"#" "$APP_DIR/umbrel-app.yml"
+          python3 - <<PY
+          import re, pathlib
+          p = pathlib.Path("$APP_DIR/umbrel-app.yml")
+          t = p.read_text()
+          notes = "releaseNotes: >-\n  Shoko Server v${NEW}. Notas completas: https://github.com/ShokoAnime/ShokoServer/releases\n"
+          t = re.sub(r"releaseNotes: >-\n(  .*\n)+", notes, t)
+          p.write_text(t)
+          PY
+          git diff
+
+      - name: Abrir PR
+        if: steps.check.outputs.update == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update/shoko-server
+          commit-message: "Shoko Server v${{ steps.check.outputs.latest }}"
+          title: "Shoko Server v${{ steps.check.outputs.current }} → v${{ steps.check.outputs.latest }}"
+          body: |
+            Nova versão do `shokoanime/server` no Docker Hub.
+
+            Release: https://github.com/ShokoAnime/ShokoServer/releases
+
+            Ao fazer merge, o Umbrel oferece a atualização do app.
+          delete-branch: true
