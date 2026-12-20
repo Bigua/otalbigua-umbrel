@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1
+      APP_HOST: bigua-shoko-server_server_1
+      APP_PORT: 8111
+      # libera a API para Shokofin/Jellyfin e outros clientes
+      PROXY_AUTH_WHITELIST: "/api/*"
+
+  server:
+    image: shokoanime/server:v5.3
+    restart: on-failure
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+    volumes:
+      - ${APP_DATA_DIR}/data/shoko:/home/shoko/.shoko
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads

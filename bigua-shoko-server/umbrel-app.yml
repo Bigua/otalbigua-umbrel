@@ -1,0 +1,31 @@
+manifestVersion: 1
+id: bigua-shoko-server
+category: media
+name: Shoko Server
+version: "5.3"
+tagline: Gerenciador e catalogador de animes
+icon: https://media.sys.truenas.net/apps/shoko-server/icons/icon.png
+description: >-
+  Shoko identifica seus arquivos de anime pelo hash usando o AniDB e organiza
+  a coleção automaticamente: séries, episódios, metadados, imagens e progresso.
+
+
+  Integra com Jellyfin (Shokofin), Plex e Kodi. É preciso uma conta no AniDB
+  para concluir o assistente inicial.
+
+
+  Os arquivos ficam disponíveis dentro do Shoko em /downloads.
+developer: ShokoAnime
+website: https://shokoanime.com/
+dependencies: []
+repo: https://github.com/ShokoAnime/ShokoServer
+support: https://github.com/ShokoAnime/ShokoServer/issues
+port: 8111
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: >-
+  Primeira versão na otalbigua umbrel store (Shoko Server v5.3).
+submitter: Bigua
+submission: https://github.com/Bigua/otalbigua-umbrel
