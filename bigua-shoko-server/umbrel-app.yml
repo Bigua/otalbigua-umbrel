@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bigua-shoko-server
 category: media
 name: Shoko Server
-version: "5.3"
+version: "6.0.1"
 tagline: Gerenciador e catalogador de animes
 icon: https://media.sys.truenas.net/apps/shoko-server/icons/icon.png
 description: >-
@@ -26,6 +26,6 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
-  Primeira versão na otalbigua umbrel store (Shoko Server v5.3).
+  Shoko Server v6.0.1. Notas completas: https://github.com/ShokoAnime/ShokoServer/releases
 submitter: Bigua
 submission: https://github.com/Bigua/otalbigua-umbrel

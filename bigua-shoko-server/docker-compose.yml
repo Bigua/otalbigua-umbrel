@@ -10,7 +10,7 @@ services:
       PROXY_AUTH_WHITELIST: "/api/*"
 
   server:
-    image: shokoanime/server:v5.3
+    image: shokoanime/server:v6.0.1
     restart: on-failure
     environment:
       - PUID=1000
